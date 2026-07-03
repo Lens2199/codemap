@@ -6,7 +6,7 @@ import analysesRoutes from './routes/analyses.js';
 import sharesRoutes from './routes/shares.js';
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Enable CORS for the frontend (Vite runs on 5173)
 app.use(cors({
