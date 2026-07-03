@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Compass, LogOut } from "lucide-react";
+import { Compass, LogOut, Menu, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import MermaidDiagram from "../components/MermaidDiagram";
@@ -29,6 +29,7 @@ export default function Dashboard() {
   const [shareUrl, setShareUrl] = useState("");
   const [isSharing, setIsSharing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   function handleLogout() {
     localStorage.removeItem("token");
@@ -125,6 +126,7 @@ export default function Dashboard() {
       setIsSharing(false);
     }
   }
+
   useEffect(() => {
     void fetchHistory();
   }, []);
@@ -172,11 +174,20 @@ export default function Dashboard() {
     <div className="min-h-screen bg-paper">
       {/* Header with logo + logout */}
       <header className="px-6 py-5 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Compass className="text-forest" size={28} />
-          <span className="font-serif text-2xl font-medium text-ink">
-            CodeMap
-          </span>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="md:hidden text-ink"
+          >
+            <Menu size={24} />
+          </button>
+
+          <div className="flex items-center gap-2">
+            <Compass className="text-forest" size={28} />
+            <span className="font-serif text-2xl font-medium text-ink">
+              CodeMap
+            </span>
+          </div>
         </div>
 
         <button
@@ -189,9 +200,34 @@ export default function Dashboard() {
       </header>
 
       <div className="flex">
+        {/* Backdrop — only visible when sidebar is open on mobile */}
+        {sidebarOpen && (
+          <div
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 bg-ink/40 z-40 md:hidden"
+          />
+        )}
+
         {/* SIDEBAR */}
-        <aside className="w-64 min-h-[calc(100vh-77px)] border-r border-stone/20 px-4 py-6 hidden md:block">
-          <h2 className="text-xs font-medium text-ink-light uppercase tracking-wide mb-4 px-2">
+        <aside
+          className={`
+            w-64 min-h-[calc(100vh-77px)] border-r border-stone/20 px-4 py-6
+            fixed md:static top-0 left-0 z-50 bg-paper
+            transition-transform duration-200
+            ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
+          `}
+        >
+          <div className="flex items-center justify-between mb-4 px-2 md:hidden">
+            <h2 className="text-xs font-medium text-ink-light uppercase tracking-wide">
+              Your analyses
+            </h2>
+
+            <button onClick={() => setSidebarOpen(false)}>
+              <X size={20} className="text-ink-light" />
+            </button>
+          </div>
+
+          <h2 className="hidden md:block text-xs font-medium text-ink-light uppercase tracking-wide mb-4 px-2">
             Your analyses
           </h2>
 
@@ -203,12 +239,16 @@ export default function Dashboard() {
             {history.map((item) => (
               <button
                 key={item.id}
-                onClick={() => loadAnalysis(item.id)}
+                onClick={() => {
+                  loadAnalysis(item.id);
+                  setSidebarOpen(false);
+                }}
                 className="w-full text-left px-3 py-2 rounded-md hover:bg-paper-dark transition group"
               >
                 <div className="text-sm text-ink truncate group-hover:text-forest transition">
                   {item.repo_name}
                 </div>
+
                 <div className="text-xs text-ink-light">
                   {new Date(item.created_at).toLocaleDateString()}
                 </div>
@@ -253,10 +293,12 @@ export default function Dashboard() {
               <div className="mt-8 rounded-md border border-stone/30 bg-white p-8">
                 <div className="flex items-baseline justify-between mb-6">
                   <h2 className="font-serif text-2xl text-ink">Analysis</h2>
+
                   <div className="flex items-center gap-3">
                     <span className="text-sm text-ink-light font-mono">
                       {analysis.repo}
                     </span>
+
                     <button
                       onClick={handleShare}
                       disabled={isSharing}
@@ -272,6 +314,7 @@ export default function Dashboard() {
                     <code className="text-sm text-ink truncate">
                       {shareUrl}
                     </code>
+
                     <button
                       onClick={() => {
                         navigator.clipboard.writeText(shareUrl);
