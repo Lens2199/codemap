@@ -21,7 +21,9 @@ export default function SharedAnalysis() {
   useEffect(() => {
     async function loadShared() {
       try {
-        const response = await fetch(`http://localhost:3000/api/share/${token}`);
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/share/${token}`,
+        );
         const data = await response.json();
 
         if (!response.ok) {
@@ -77,11 +79,14 @@ export default function SharedAnalysis() {
                 <ReactMarkdown
                   components={{
                     pre({ children }) {
-                      const child = Array.isArray(children) ? children[0] : children;
-                      const childClassName =
-                        React.isValidElement<{ className?: string }>(child)
-                          ? child.props.className || ""
-                          : "";
+                      const child = Array.isArray(children)
+                        ? children[0]
+                        : children;
+                      const childClassName = React.isValidElement<{
+                        className?: string;
+                      }>(child)
+                        ? child.props.className || ""
+                        : "";
 
                       if (childClassName.includes("language-mermaid")) {
                         return <>{children}</>;
@@ -96,7 +101,9 @@ export default function SharedAnalysis() {
                     code({ className, children, ...props }) {
                       const isMermaid = className?.includes("language-mermaid");
                       if (isMermaid) {
-                        return <MermaidDiagram chart={String(children).trim()} />;
+                        return (
+                          <MermaidDiagram chart={String(children).trim()} />
+                        );
                       }
                       return (
                         <code className={className} {...props}>
