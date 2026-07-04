@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 3000;
 
 // Enable CORS for the frontend (Vite runs on 5173)
 app.use(cors({
-    origin: 'http://localhost:5173'
+  origin: 'https://codemap-awirtrnlk-deos-projects-c99867b4.vercel.app',
 }));
 
 //Parse JSON bodies on incoming requests
