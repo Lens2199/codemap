@@ -37,6 +37,10 @@ The backend runs on a free hosting tier, so the first request can take a little 
 
 Sending only the highest-scoring files keeps each analysis fast and focused, even on large repositories.
 
+## What I Learned
+
+Almost every major piece of CodeMap was new to me when I started. I had never used PostgreSQL, called an AI model from my own server, worked with the GitHub API, or generated diagrams with Mermaid. I learned each one as I built the feature that needed it.
+
 ## Tech Stack
 
 **Frontend**
